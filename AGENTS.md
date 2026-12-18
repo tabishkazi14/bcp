@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Dashboard figures are never hard-coded: every chart and KPI is derived from `BIA_RECORDS` (src/lib/bia-data.ts) through the pure functions in src/lib/bia-metrics.ts. Why: swapping in real BIA data must change one place only.
+- Year-on-year comparisons match records on `processId`, never on name. Why: processes get renamed between review cycles.
+- Filters, financial year and active tab live in the URL search params of `/`. Why: views must be shareable and survive reloads.

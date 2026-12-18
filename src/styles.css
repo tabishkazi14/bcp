@@ -70,34 +70,72 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-header: var(--header);
+  --color-header-foreground: var(--header-foreground);
+  --color-header-muted: var(--header-muted);
+  --color-crit-critical: var(--crit-critical);
+  --color-crit-vital: var(--crit-vital);
+  --color-crit-necessary: var(--crit-necessary);
+  --color-status-completed: var(--status-completed);
+  --color-status-progress: var(--status-progress);
+  --color-status-pending: var(--status-pending);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+  --color-move-up: var(--move-up);
+  --color-move-down: var(--move-down);
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Source Serif 4", Georgia, serif;
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  --radius: 0.5rem;
+  --background: oklch(0.975 0.006 85);
+  --foreground: oklch(0.22 0.035 262);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
+  --card-foreground: oklch(0.22 0.035 262);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  --popover-foreground: oklch(0.22 0.035 262);
+  --primary: oklch(0.3 0.075 262);
+  --primary-foreground: oklch(0.985 0.004 85);
+  --secondary: oklch(0.95 0.008 85);
+  --secondary-foreground: oklch(0.26 0.05 262);
+  --muted: oklch(0.955 0.007 85);
+  --muted-foreground: oklch(0.48 0.03 262);
+  --accent: oklch(0.94 0.012 250);
+  --accent-foreground: oklch(0.26 0.06 262);
+  --destructive: oklch(0.55 0.2 27);
+  --destructive-foreground: oklch(0.985 0.004 85);
+  --border: oklch(0.9 0.01 85);
+  --input: oklch(0.88 0.012 85);
+  --ring: oklch(0.55 0.09 262);
+  /* Five impact parameters */
+  --chart-1: oklch(0.48 0.13 262);
+  --chart-2: oklch(0.6 0.13 330);
+  --chart-3: oklch(0.58 0.1 195);
+  --chart-4: oklch(0.66 0.13 65);
+  --chart-5: oklch(0.52 0.12 145);
+  /* Dashboard header band */
+  --header: oklch(0.24 0.06 262);
+  --header-foreground: oklch(0.975 0.006 85);
+  --header-muted: oklch(0.78 0.03 262);
+  /* Criticality classification */
+  --crit-critical: oklch(0.54 0.19 27);
+  --crit-vital: oklch(0.74 0.14 72);
+  --crit-necessary: oklch(0.56 0.08 225);
+  /* Review status */
+  --status-completed: oklch(0.6 0.13 155);
+  --status-progress: oklch(0.55 0.16 292);
+  --status-pending: oklch(0.7 0.02 262);
+  /* Impact rating scale, Low to Severe */
+  --heat-1: oklch(0.93 0.03 95);
+  --heat-2: oklch(0.84 0.09 85);
+  --heat-3: oklch(0.68 0.15 50);
+  --heat-4: oklch(0.48 0.17 27);
+  /* Year-on-year movement */
+  --move-up: oklch(0.54 0.19 27);
+  --move-down: oklch(0.56 0.1 200);
   --sidebar: oklch(0.984 0.003 247.858);
   --sidebar-foreground: oklch(0.129 0.042 264.695);
   --sidebar-primary: oklch(0.208 0.042 265.755);
@@ -134,6 +172,21 @@
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
+  --header: oklch(0.2 0.05 262);
+  --header-foreground: oklch(0.975 0.006 85);
+  --header-muted: oklch(0.78 0.03 262);
+  --crit-critical: oklch(0.65 0.19 27);
+  --crit-vital: oklch(0.8 0.14 72);
+  --crit-necessary: oklch(0.68 0.09 225);
+  --status-completed: oklch(0.7 0.14 155);
+  --status-progress: oklch(0.68 0.16 292);
+  --status-pending: oklch(0.6 0.02 262);
+  --heat-1: oklch(0.35 0.03 95);
+  --heat-2: oklch(0.5 0.09 85);
+  --heat-3: oklch(0.65 0.15 50);
+  --heat-4: oklch(0.6 0.2 27);
+  --move-up: oklch(0.65 0.19 27);
+  --move-down: oklch(0.68 0.1 200);
   --sidebar: oklch(0.208 0.042 265.755);
   --sidebar-foreground: oklch(0.984 0.003 247.858);
   --sidebar-primary: oklch(0.488 0.243 264.376);
@@ -152,5 +205,22 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+}
+
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  body {
+    print-color-adjust: exact;
+    background-color: white;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
   }
 }
