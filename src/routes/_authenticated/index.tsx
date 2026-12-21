@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { FileDown, FileSpreadsheet } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -32,7 +32,9 @@ import {
   type Criticality,
   type Fy,
 } from "@/lib/bia-data";
+import { can, dashboardDepartments } from "@/lib/access";
 import { exportRegisterToExcel } from "@/lib/bia-export";
+import { rpc } from "@/lib/db";
 import {
   buildInsights,
   byCriticality,
@@ -68,7 +70,7 @@ const TABS = [
 const DESCRIPTION =
   "Annual Business Impact Analysis review: process criticality, impact assessments, review status and year-on-year changes.";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/_authenticated/")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
@@ -89,8 +91,15 @@ function Dashboard() {
   const [drill, setDrill] = useState<DrillState | null>(null);
   const [exporting, setExporting] = useState(false);
 
+  const { access } = Route.useRouteContext();
+  const scope_ = dashboardDepartments(access);
+  const allowedDepartments = scope_ === "all" ? DEPARTMENTS : DEPARTMENTS.filter((d) => scope_.includes(d));
+  const restricted = scope_ !== "all";
+  const canDownload = can(access, "download");
+
   const fy: Fy = FYS.find((f) => f === search.fy) ?? LATEST_FY;
-  const department = DEPARTMENTS.find((d) => d === search.dept);
+  const department =
+    allowedDepartments.find((d) => d === search.dept) ?? (restricted ? allowedDepartments[0] : undefined);
   const tab = TABS.find((t) => t.id === search.tab)?.id ?? "criticality";
 
   const setSearch = (patch: { [K in keyof DashboardSearch]?: string | undefined }) => {
@@ -138,10 +147,18 @@ function Dashboard() {
   const registerRows = filterRegister(records, registerFilters);
   const openAlerts = insights.filter((i) => i.severity === "high" && i.records.length > 0).length;
 
+  const scope = `${fyLabel(fy)} · ${department ?? "All departments"}`;
+
+  const handlePdf = () => {
+    void rpc("log_event", { _action: "report_download", _detail: `Annual review (PDF) · ${scope}` }).catch(() => undefined);
+    window.print();
+  };
+
   const handleExcel = async () => {
     setExporting(true);
     try {
       const rows = tab === "register" ? registerRows : records;
+      await rpc("log_event", { _action: "report_download", _detail: `Annual review register (Excel) · ${scope}` });
       await exportRegisterToExcel(rows, previousCriticality, fy);
       toast.success(`Excel file downloaded with ${rows.length} processes.`);
     } catch {
@@ -150,8 +167,6 @@ function Dashboard() {
       setExporting(false);
     }
   };
-
-  const scope = `${fyLabel(fy)} · ${department ?? "All departments"}`;
 
   return (
     <div className="min-h-screen bg-background">
@@ -192,22 +207,26 @@ function Dashboard() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All departments</SelectItem>
-                {DEPARTMENTS.map((d) => (
+                {restricted ? null : <SelectItem value="all">All departments</SelectItem>}
+                {allowedDepartments.map((d) => (
                   <SelectItem key={d} value={d}>
                     {d}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <Button variant="secondary" onClick={() => window.print()}>
-              <FileDown />
-              Export PDF
-            </Button>
-            <Button variant="secondary" onClick={handleExcel} disabled={exporting}>
-              <FileSpreadsheet />
-              {exporting ? "Preparing…" : "Export Excel"}
-            </Button>
+            {canDownload ? (
+              <>
+                <Button variant="secondary" onClick={handlePdf}>
+                  <FileDown />
+                  Export PDF
+                </Button>
+                <Button variant="secondary" onClick={handleExcel} disabled={exporting}>
+                  <FileSpreadsheet />
+                  {exporting ? "Preparing…" : "Export Excel"}
+                </Button>
+              </>
+            ) : null}
           </div>
         </div>
       </header>

@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797834543259,
+      "tag": "0000_access_control_and_approval_workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797834686600,
+      "tag": "0001_tighten_direct_write_access",
+      "breakpoints": true
+    }
+  ]
+}
