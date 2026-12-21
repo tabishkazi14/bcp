@@ -72,6 +72,12 @@ const DESCRIPTION =
 
 export const Route = createFileRoute("/_authenticated/")({
   validateSearch: searchSchema,
+  beforeLoad: ({ context }) => {
+    const departments = dashboardDepartments(context.access);
+    if (!can(context.access, "history") || (departments !== "all" && departments.length === 0)) {
+      throw redirect({ to: "/workspace" });
+    }
+  },
   head: () => ({
     meta: [
       { title: "BIA Annual Review Dashboard" },
