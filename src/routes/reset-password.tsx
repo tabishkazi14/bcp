@@ -33,6 +33,9 @@ function ResetPasswordPage() {
 
   // The emailed link signs the user in for this page only; wait for that session.
   useEffect(() => {
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const type = params.get("type");
+    if (type && type !== "recovery" && type !== "invite") { setReady(false); return; }
     let tries = 0;
     let timer = 0;
     const check = () => {

@@ -161,7 +161,7 @@ function AuthPage() {
           <FormMessage tone="info">
             No administrator exists yet.{" "}
             <Link to="/setup" className="font-medium underline">
-              Create the first administrator account
+              Request first administrator access
             </Link>
             .
           </FormMessage>

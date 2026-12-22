@@ -29,6 +29,7 @@ export function idleFor(): number {
  */
 export async function beginSession(): Promise<boolean> {
   if (sessionStorage.getItem(SESSION_KEY)) return true;
+  if (idleFor() > SESSION_TIMEOUT_MINUTES * 60_000) return false;
   if (localStorage.getItem(REMEMBER_KEY) === "0") return false;
   markSession();
   await rpc("log_event", { _action: "login" }).catch(() => undefined);

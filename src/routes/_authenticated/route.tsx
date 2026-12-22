@@ -41,6 +41,7 @@ function AuthenticatedLayout() {
     let last = 0;
     const onActivity = () => {
       const now = Date.now();
+      if (idleFor() > SESSION_TIMEOUT_MINUTES * 60_000) { void leave("timeout"); return; }
       if (now - last > 5_000) {
         last = now;
         touchActivity();

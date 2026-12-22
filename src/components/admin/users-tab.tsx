@@ -43,7 +43,10 @@ export function UsersTab({ users, departments, processes, currentUserId }: Props
     const res = await supabase.auth.resetPasswordForEmail(u.email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
-    if (res.error) return toast.error("The reset email could not be sent. Try again in a minute.");
+    if (res.error) {
+      toast.error("The reset email could not be sent. Try again in a minute.");
+      return;
+    }
     await rpc("log_event", { _action: "password_reset_requested", _detail: u.email }).catch(() => undefined);
     toast.success(`Password reset email sent to ${u.email}.`);
   };

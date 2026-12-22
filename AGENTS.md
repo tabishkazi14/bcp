@@ -37,5 +37,5 @@ use the editor.
 - Every page except `/auth`, `/reset-password` and `/setup` lives under `src/routes/_authenticated/` (client-rendered, gated by the layout's `beforeLoad`, which also loads the user's access). Why: the app has no public surface.
 - All writes go through `SECURITY DEFINER` database functions called with `rpc()` from src/lib/db.ts; tables grant signed-in users SELECT only, scoped by RLS. Why: role, department, stage and self-approval rules must hold for direct API calls, not just in the UI.
 - src/lib/access.ts mirrors those rules only to decide what screens offer; change the database function first, then the mirror. The classification rule exists twice (`classify()` in bia-data.ts, `_classify()` in the database): change both together.
-- Server functions use the service-role client only for creating sign-in accounts (src/lib/admin.functions.ts), after checking the caller's role with the caller's own client. Why: everything else must stay under RLS.
+- Server functions use the service-role client only for creating sign-in accounts for an existing administrator (src/lib/admin.functions.ts), after checking the caller's role with the caller's own client. Why: everything else must stay under RLS.
 
