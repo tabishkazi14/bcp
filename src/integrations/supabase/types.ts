@@ -568,6 +568,9 @@ export type Database = {
         Args: { _comment?: string; _decision: string; _id: string }
         Returns: undefined
       }
+      can_attach_bia: { Args: { _id: string }; Returns: boolean }
+      can_read_bia_attachment: { Args: { _path: string }; Returns: boolean }
+      can_write_bia_attachment: { Args: { _path: string }; Returns: boolean }
       has_permission: {
         Args: {
           _perm: Database["public"]["Enums"]["app_permission"]
@@ -595,6 +598,10 @@ export type Database = {
       is_process_owner: {
         Args: { _process: string; _uid: string }
         Returns: boolean
+      }
+      log_attachment_event: {
+        Args: { _action: string; _id: string; _name: string }
+        Returns: undefined
       }
       log_event: {
         Args: { _action: string; _detail?: string }

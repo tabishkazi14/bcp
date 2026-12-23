@@ -15,6 +15,13 @@
       "when": 1797834686600,
       "tag": "0001_tighten_direct_write_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798002370837,
+      "tag": "0002_private_bia_attachments",
+      "breakpoints": true
     }
   ]
 }

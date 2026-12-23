@@ -4,6 +4,7 @@ import { ArrowLeft, FileDown, Lock } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Attachments } from "@/components/app/attachments";
 import { AccessDenied, RouteError } from "@/components/app/access-denied";
 import { asCriticality } from "@/components/app/assessment-table";
 import { WorkflowBadge, formatDateTime } from "@/components/app/status-badge";
@@ -316,6 +317,8 @@ function AssessmentView({ assessment: a, history }: { assessment: Assessment; hi
           </div>
         </Panel>
       ) : null}
+
+      <Attachments assessmentId={a.id} editable={editing} />
 
       <Panel title="Approval history" description="Every step is recorded and cannot be changed.">
         <ol className="space-y-4 border-l pl-5">
