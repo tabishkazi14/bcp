@@ -10,6 +10,7 @@ import { asCriticality } from "@/components/app/assessment-table";
 import { WorkflowBadge, formatDateTime } from "@/components/app/status-badge";
 import { CritBadge, Panel } from "@/components/bia/shared";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -60,6 +61,7 @@ function AssessmentView({ assessment: a, history }: { assessment: Assessment; hi
   const [impacts, setImpacts] = useState<Impacts>(a.impacts);
   const [justification, setJustification] = useState(a.justification);
   const [comments, setComments] = useState(a.comments);
+  const [reviewDueDate, setReviewDueDate] = useState(a.reviewDueDate ?? "");
   const [note, setNote] = useState("");
 
   const actions = availableActions(access, {
@@ -84,8 +86,8 @@ function AssessmentView({ assessment: a, history }: { assessment: Assessment; hi
     : null;
   const criticality = editing ? preview : asCriticality(a.criticality);
 
-  const save = () =>
-    rpc("save_assessment", {
+  const save = async () => {
+    await rpc("save_assessment", {
       _process_id: a.processId,
       _fy: a.fy,
       _financial: impacts.financial,
@@ -96,6 +98,8 @@ function AssessmentView({ assessment: a, history }: { assessment: Assessment; hi
       _justification: justification,
       _comments: comments,
     });
+    await rpc("set_bia_review_due_date", { _id: a.id, _date: reviewDueDate || null });
+  };
 
   const run = useMutation({
     mutationFn: async (step: { work: () => Promise<unknown>; done: string }) => {
@@ -192,6 +196,13 @@ function AssessmentView({ assessment: a, history }: { assessment: Assessment; hi
               )}
             </div>
           ))}
+        </div>
+        <div className="mt-5 max-w-xs space-y-1.5">
+          <Label htmlFor="review-due-date">Review due date</Label>
+          {editing ? <Input id="review-due-date" type="date" value={reviewDueDate} onChange={(e) => setReviewDueDate(e.target.value)} /> : (
+            <p className="text-sm">{a.reviewDueDate ?? "No due date set"}</p>
+          )}
+          <p className="text-xs text-muted-foreground">The reviewers see an overdue reminder after this date.</p>
         </div>
         <div className="mt-5 grid gap-4 lg:grid-cols-2">
           <div className="space-y-1.5">
@@ -331,6 +342,19 @@ function AssessmentView({ assessment: a, history }: { assessment: Assessment; hi
                 {h.actor_role ? ` · ${h.actor_role}` : ""} · {formatDateTime(h.created_at)}
                 {h.to_status && h.to_status !== h.from_status ? ` · ${STATUS_LABEL[h.to_status]}` : ""}
               </p>
+              {h.assessment_snapshot ? (
+                <details className="mt-2 rounded-md border p-3 text-sm">
+                  <summary className="cursor-pointer font-medium">Retained approved assessment values</summary>
+                  <dl className="mt-2 space-y-1">
+                    {IMPACT_KEYS.map((key) => {
+                      const rating = h.assessment_snapshot?.[`${key}_impact`];
+                      return <div key={key}>{IMPACT_LABEL[key]}: {typeof rating === "number" ? impactLevel(rating) : "–"}</div>;
+                    })}
+                    <div>Justification: {String(h.assessment_snapshot["justification"] ?? "")}</div>
+                    <div>Approved by: {String(h.assessment_snapshot["final_approved_by_name"] ?? "")}</div>
+                  </dl>
+                </details>
+              ) : null}
               {h.comment ? (
                 <p className="mt-1 rounded-md bg-muted px-3 py-2 text-sm whitespace-pre-wrap">{h.comment}</p>
               ) : null}

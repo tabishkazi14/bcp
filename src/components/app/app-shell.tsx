@@ -100,6 +100,7 @@ function NotificationCentre() {
     void queryClient.invalidateQueries({ queryKey: ["notifications"] });
   };
   const markOne = (id: string) => {
+    if (id.startsWith("overdue-")) return;
     void rpc("mark_notifications_read", { _ids: [id] })
       .catch(() => undefined)
       .then(() => queryClient.invalidateQueries({ queryKey: ["notifications"] }));

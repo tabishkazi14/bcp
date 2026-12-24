@@ -221,3 +221,8 @@ export function availableActions(a: Access, s: AssessmentScope): WorkflowAction[
   }
   return out;
 }
+
+/** A BIA becomes overdue the day after its own due date, while a review stage is pending. */
+export function isReviewOverdue(status: BiaStatus, dueDate: string | null, today: string): boolean {
+  return dueDate !== null && dueDate < today && (AT_BCMS.includes(status) || status === "pending_head_approval");
+}

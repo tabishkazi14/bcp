@@ -71,13 +71,14 @@ export const processesQuery = queryOptions({
 });
 
 const ASSESSMENT_COLUMNS =
-  "id,bia_code,fy,status,criticality,financial_impact,reputational_impact,regulatory_impact,operational_impact,customer_impact,justification,comments,created_by,created_by_name,submitted_by,submitted_by_name,submitted_at,bcms_reviewed_by_name,bcms_reviewed_at,final_approved_by_name,final_approved_at,updated_at,process_id,processes(code,name,departments(name))";
+  "id,bia_code,fy,status,review_due_date,criticality,financial_impact,reputational_impact,regulatory_impact,operational_impact,customer_impact,justification,comments,created_by,created_by_name,submitted_by,submitted_by_name,submitted_at,bcms_reviewed_by_name,bcms_reviewed_at,final_approved_by_name,final_approved_at,updated_at,process_id,processes(code,name,departments(name))";
 
 export interface Assessment {
   id: string;
   biaCode: string;
   fy: string;
   status: BiaStatus;
+  reviewDueDate: string | null;
   criticality: string | null;
   impacts: {
     financial: number | null;
@@ -113,6 +114,7 @@ async function fetchAssessments(id?: string): Promise<Assessment[]> {
     biaCode: r.bia_code,
     fy: r.fy,
     status: r.status,
+    reviewDueDate: r.review_due_date,
     criticality: r.criticality,
     impacts: {
       financial: r.financial_impact,
@@ -154,6 +156,7 @@ export interface HistoryEntry {
   actor_role: string | null;
   comment: string | null;
   created_at: string;
+  assessment_snapshot: Record<string, unknown> | null;
 }
 export const assessmentQuery = (id: string) =>
   queryOptions({
@@ -163,7 +166,7 @@ export const assessmentQuery = (id: string) =>
         fetchAssessments(id),
         supabase
           .from("bia_workflow_history")
-          .select("id,action,from_status,to_status,actor_name,actor_role,comment,created_at")
+          .select("id,action,from_status,to_status,actor_name,actor_role,comment,created_at,assessment_snapshot")
           .eq("assessment_id", id)
           .order("created_at"),
       ]);
@@ -196,7 +199,8 @@ export const notificationsQuery = queryOptions({
         .order("created_at", { ascending: false })
         .limit(40),
     );
-    return rows.map((r) => ({
+    const reminders = await rpc<NotificationRow[]>("my_review_reminders");
+    return [...reminders, ...rows.map((r) => ({
       id: r.id,
       title: r.title,
       requiredAction: r.required_action,
@@ -208,7 +212,7 @@ export const notificationsQuery = queryOptions({
       submittedBy: r.bia_assessments?.submitted_by_name ?? null,
       processName: r.bia_assessments?.processes?.name ?? "",
       department: r.bia_assessments?.processes?.departments?.name ?? "",
-    }));
+    }))];
   },
   refetchInterval: 60_000,
 });

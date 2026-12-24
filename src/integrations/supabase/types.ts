@@ -74,6 +74,7 @@ export type Database = {
           process_id: string
           regulatory_impact: number | null
           reputational_impact: number | null
+          review_due_date: string | null
           status: Database["public"]["Enums"]["bia_status"]
           submitted_at: string | null
           submitted_by: string | null
@@ -103,6 +104,7 @@ export type Database = {
           process_id: string
           regulatory_impact?: number | null
           reputational_impact?: number | null
+          review_due_date?: string | null
           status?: Database["public"]["Enums"]["bia_status"]
           submitted_at?: string | null
           submitted_by?: string | null
@@ -131,6 +133,7 @@ export type Database = {
           process_id?: string
           regulatory_impact?: number | null
           reputational_impact?: number | null
+          review_due_date?: string | null
           status?: Database["public"]["Enums"]["bia_status"]
           submitted_at?: string | null
           submitted_by?: string | null
@@ -154,6 +157,7 @@ export type Database = {
           actor_name: string
           actor_role: string | null
           assessment_id: string
+          assessment_snapshot: Json | null
           comment: string | null
           created_at: string
           from_status: Database["public"]["Enums"]["bia_status"] | null
@@ -167,6 +171,7 @@ export type Database = {
           actor_name?: string
           actor_role?: string | null
           assessment_id: string
+          assessment_snapshot?: Json | null
           comment?: string | null
           created_at?: string
           from_status?: Database["public"]["Enums"]["bia_status"] | null
@@ -179,6 +184,7 @@ export type Database = {
           actor_name?: string
           actor_role?: string | null
           assessment_id?: string
+          assessment_snapshot?: Json | null
           comment?: string | null
           created_at?: string
           from_status?: Database["public"]["Enums"]["bia_status"] | null
@@ -609,6 +615,7 @@ export type Database = {
       }
       mark_notifications_read: { Args: { _ids?: string[] }; Returns: undefined }
       my_access: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_review_reminders: { Args: Record<PropertyKey, never>; Returns: Json }
       request_revision: {
         Args: { _comment: string; _id: string }
         Returns: undefined
@@ -626,6 +633,10 @@ export type Database = {
           _reputational: number
         }
         Returns: string
+      }
+      set_bia_review_due_date: {
+        Args: { _date: string; _id: string }
+        Returns: undefined
       }
       start_review: { Args: { _id: string }; Returns: undefined }
       submit_assessment: {

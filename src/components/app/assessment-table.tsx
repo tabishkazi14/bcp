@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { WorkflowBadge, formatDateTime } from "@/components/app/status-badge";
 import { CritBadge, EmptyNote } from "@/components/bia/shared";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { isReviewOverdue } from "@/lib/access";
 import { CRITICALITIES, type Criticality } from "@/lib/bia-data";
 import type { Assessment } from "@/lib/db";
 
@@ -22,6 +23,7 @@ export function AssessmentTable({ rows, empty }: { rows: Assessment[]; empty: st
             <TableHead>Department</TableHead>
             <TableHead>Classification</TableHead>
             <TableHead>Status</TableHead>
+            <TableHead>Review due</TableHead>
             <TableHead>Submitted by</TableHead>
             <TableHead>Last updated</TableHead>
           </TableRow>
@@ -41,6 +43,10 @@ export function AssessmentTable({ rows, empty }: { rows: Assessment[]; empty: st
                 <TableCell>{crit ? <CritBadge value={crit} /> : "–"}</TableCell>
                 <TableCell>
                   <WorkflowBadge status={a.status} />
+                </TableCell>
+                <TableCell className="whitespace-nowrap">
+                  {a.reviewDueDate ?? "–"}
+                  {isReviewOverdue(a.status, a.reviewDueDate, new Date().toISOString().slice(0, 10)) ? <span className="ml-2 text-xs font-medium text-destructive">Overdue</span> : null}
                 </TableCell>
                 <TableCell className="whitespace-nowrap">{a.submittedByName ?? "–"}</TableCell>
                 <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateTime(a.updatedAt)}</TableCell>

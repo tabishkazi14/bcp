@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { availableActions, dashboardDepartments, landingPath, type Access, type AssessmentScope } from "@/lib/access";
+import { availableActions, isReviewOverdue, dashboardDepartments, landingPath, type Access, type AssessmentScope } from "@/lib/access";
 
 const base: Access = {
   userId: "u",
@@ -83,5 +83,15 @@ describe("landing and dashboard scope", () => {
   it("limits a Department Head's annual review to their departments", () => {
     expect(dashboardDepartments(financeHead)).toEqual(["Finance"]);
     expect(dashboardDepartments(coordinator)).toBe("all");
+  });
+});
+
+describe("per-BIA due dates", () => {
+  it("marks a pending review overdue only after that assessment's own due date", () => {
+    expect(isReviewOverdue("submitted", "2026-12-24", "2026-12-24")).toBe(false);
+    expect(isReviewOverdue("submitted", "2026-12-24", "2026-12-25")).toBe(true);
+    expect(isReviewOverdue("pending_head_approval", "2026-12-24", "2026-12-25")).toBe(true);
+    expect(isReviewOverdue("submitted", null, "2026-12-25")).toBe(false);
+    expect(isReviewOverdue("final_approved", "2026-12-24", "2026-12-25")).toBe(false);
   });
 });

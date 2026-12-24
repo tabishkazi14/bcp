@@ -22,6 +22,20 @@
       "when": 1798002370837,
       "tag": "0002_private_bia_attachments",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798086990003,
+      "tag": "0003_retain_approved_bia_snapshots",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798087039876,
+      "tag": "0004_assessment_review_due_dates",
+      "breakpoints": true
     }
   ]
 }
