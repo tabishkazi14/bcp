@@ -24,6 +24,23 @@ function ok<T>(res: { data: T | null; error: { message: string } | null }): T {
   return res.data as T;
 }
 
+/** Read through short API responses: a project cap can be lower than the requested page size. */
+export async function readPages<T>(
+  read: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+  limit = Number.POSITIVE_INFINITY,
+): Promise<T[]> {
+  const rows: T[] = [];
+  while (rows.length < limit) {
+    const size = Math.min(500, limit - rows.length);
+    const result = await read(rows.length, rows.length + size - 1);
+    if (result.error) throw new Error(result.error.message);
+    const batch = result.data ?? [];
+    if (!batch.length) break;
+    rows.push(...batch);
+  }
+  return rows;
+}
+
 export const accessQuery = (userId: string) =>
   queryOptions({
     queryKey: ["access", userId],
@@ -39,7 +56,7 @@ export interface Department {
 export const departmentsQuery = queryOptions({
   queryKey: ["departments"],
   queryFn: async (): Promise<Department[]> =>
-    ok(await supabase.from("departments").select("id,name,active").order("name")),
+    readPages((from, to) => supabase.from("departments").select("id,name,active").order("name").order("id").range(from, to)),
 });
 
 export interface ProcessRow {
@@ -53,12 +70,9 @@ export interface ProcessRow {
 export const processesQuery = queryOptions({
   queryKey: ["processes"],
   queryFn: async (): Promise<ProcessRow[]> => {
-    const rows = ok(
-      await supabase
-        .from("processes")
-        .select("id,code,name,active,department_id,departments(name)")
-        .order("code"),
-    );
+    const rows = await readPages((from, to) => supabase
+      .from("processes").select("id,code,name,active,department_id,departments(name)")
+      .order("code").order("id").range(from, to));
     return rows.map((r) => ({
       id: r.id,
       code: r.code,
@@ -106,9 +120,9 @@ export interface Assessment {
 }
 
 async function fetchAssessments(id?: string): Promise<Assessment[]> {
-  let q = supabase.from("bia_assessments").select(ASSESSMENT_COLUMNS).order("updated_at", { ascending: false });
+  let q = supabase.from("bia_assessments").select(ASSESSMENT_COLUMNS).order("updated_at", { ascending: false }).order("id");
   if (id) q = q.eq("id", id);
-  const rows = ok(await q);
+  const rows = await readPages((from, to) => q.range(from, to));
   return rows.map((r) => ({
     id: r.id,
     biaCode: r.bia_code,
@@ -164,13 +178,11 @@ export const assessmentQuery = (id: string) =>
     queryFn: async () => {
       const [list, history] = await Promise.all([
         fetchAssessments(id),
-        supabase
-          .from("bia_workflow_history")
+        readPages((from, to) => supabase.from("bia_workflow_history")
           .select("id,action,from_status,to_status,actor_name,actor_role,comment,created_at,assessment_snapshot")
-          .eq("assessment_id", id)
-          .order("created_at"),
+          .eq("assessment_id", id).order("created_at").order("id").range(from, to)),
       ]);
-      return { assessment: list[0] ?? null, history: ok(history) as HistoryEntry[] };
+      return { assessment: list[0] ?? null, history: history as HistoryEntry[] };
     },
   });
 
@@ -240,20 +252,19 @@ export const adminUsersQuery = queryOptions({
   queryKey: ["admin", "users"],
   queryFn: async (): Promise<AdminUser[]> => {
     const [profiles, roles, owners, heads, scopes] = await Promise.all([
-      supabase
-        .from("profiles")
+      readPages((from, to) => supabase.from("profiles")
         .select("id,email,full_name,employee_id,department_id,designation,reporting_manager,status,last_login_at")
-        .order("full_name"),
-      supabase.from("user_roles").select("user_id,role"),
-      supabase.from("process_owners").select("user_id,process_id"),
-      supabase.from("department_heads").select("user_id,department_id"),
-      supabase.from("coordinator_scopes").select("user_id,department_id"),
+        .order("full_name").order("id").range(from, to)),
+      readPages((from, to) => supabase.from("user_roles").select("user_id,role").order("user_id").order("role").range(from, to)),
+      readPages((from, to) => supabase.from("process_owners").select("user_id,process_id").order("user_id").order("process_id").range(from, to)),
+      readPages((from, to) => supabase.from("department_heads").select("user_id,department_id").order("user_id").order("department_id").range(from, to)),
+      readPages((from, to) => supabase.from("coordinator_scopes").select("user_id,department_id").order("user_id").order("id").range(from, to)),
     ]);
-    const r = ok(roles);
-    const o = ok(owners);
-    const h = ok(heads);
-    const s = ok(scopes);
-    return ok(profiles).map((p) => ({
+    const r = roles;
+    const o = owners;
+    const h = heads;
+    const s = scopes;
+    return profiles.map((p) => ({
       id: p.id,
       email: p.email,
       fullName: p.full_name,

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { readPages } from "@/lib/db";
+
 import { availableActions, isReviewOverdue, dashboardDepartments, landingPath, type Access, type AssessmentScope } from "@/lib/access";
 
 const base: Access = {
@@ -93,5 +95,16 @@ describe("per-BIA due dates", () => {
     expect(isReviewOverdue("pending_head_approval", "2026-12-24", "2026-12-25")).toBe(true);
     expect(isReviewOverdue("submitted", null, "2026-12-25")).toBe(false);
     expect(isReviewOverdue("final_approved", "2026-12-24", "2026-12-25")).toBe(false);
+  });
+});
+
+describe("complete data reads", () => {
+  it("keeps reading when the API returns a shorter response than requested", async () => {
+    const rows = [1, 2, 3, 4, 5];
+    const result = await readPages(async (from) => ({ data: rows.slice(from, from + 2), error: null }));
+    expect(result).toEqual(rows);
+  });
+  it("fails rather than reporting a partial list after an API error", async () => {
+    await expect(readPages(async (from) => from === 0 ? { data: [1], error: null } : { data: null, error: { message: "read failed" } })).rejects.toThrow("read failed");
   });
 });

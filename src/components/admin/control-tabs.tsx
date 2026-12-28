@@ -37,7 +37,8 @@ export function OverviewTab({
 }) {
   const recent = useQuery(auditQuery(0, ""));
   const active = users.filter((u) => u.status === "active").length;
-  const year = assessments.filter((a) => a.fy === LATEST_FY);
+  const activeIds = new Set(processes.filter((p) => p.active).map((p) => p.id));
+  const year = assessments.filter((a) => a.fy === LATEST_FY && activeIds.has(a.processId));
   const pending = year.filter((a) => AT_BCMS.includes(a.status) || a.status === "pending_head_approval").length;
   const activeProcesses = processes.filter((p) => p.active).length;
   const approved = year.filter((a) => a.status === "final_approved").length;
